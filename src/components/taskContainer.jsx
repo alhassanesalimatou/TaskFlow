@@ -1,12 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Footer } from "./footer/footer";
 import { Header } from "./header/header";
 import { TaskInput } from "./taskInput/taskInput";
 import { TaskList } from "./taskList/taskList";
+import js from "@eslint/js";
 
 // Ce composant est utilisé pour afficher l'intégralité de la fonctionalité de Tache.
 export const TaskContainer = () => {
   const [taskList, setTaskList] = useState([])
+
+  useEffect(() =>{
+    const storedTtask = localStorage.getItem("taskList");
+    if(storedTtask){
+      setTaskList(JSON.parse(storedTtask));
+    }
+  }, []);
+
+  // Méthode pour sauvegarder les tâches au localStorage du nivagateur
+  const saveTaskToLocalStrorage = (task) =>{
+      localStorage.setItem("taskList", JSON.stringify(task))
+  }
+
+  // Méthode pour vider le localStorage
+  const clearTaskToLocalStorage = (e) =>{
+    window.location.href  = localStorage.clear("taskList")
+  }
 
   const addTask = (title) =>{
     const newTask = {
@@ -14,17 +32,24 @@ export const TaskContainer = () => {
       title: title,
       completed : false
     }
-
-    setTaskList([...taskList ,newTask])
+    const upadeTask = [...taskList ,newTask];
+    setTaskList(upadeTask);
+    saveTaskToLocalStrorage(upadeTask);
   }
+
+
   // Méthode pour editer une tâche
   const editTask = (id, completedValue) =>{
-      setTaskList(taskList.map((task) => task.id === id ? {...task, completed: completedValue } : task));
+    const upadeTask = taskList.map((task) => task.id === id ? {...task, completed: completedValue } : task)
+      setTaskList(upadeTask);
+      saveTaskToLocalStrorage(upadeTask)
   }
 
   // Méthode pour supprimer une tâche
   const deleteTask = (id) =>{
-    setTaskList(taskList.filter((task) => task.id !== id))
+    const upadeTask = taskList.filter((task) => task.id !== id);
+    setTaskList(upadeTask)
+    saveTaskToLocalStrorage(upadeTask)
   }
 
   // Méthode pour récupérer les tâches complétés et incomplétés
@@ -45,7 +70,7 @@ export const TaskContainer = () => {
     <main>
       <Header></Header>
       <TaskInput addTask={addTask}></TaskInput>
-      <TaskList editTask={editTask} taskList={taskList} deleteTask={deleteTask} incomletedTask={incomletedTask}></TaskList>
+      <TaskList editTask={editTask} taskList={taskList} deleteTask={deleteTask} incomletedTask={incomletedTask} clearTaskToLocalStorage={clearTaskToLocalStorage}></TaskList>
       <Footer completedTask={completedTask}></Footer>
     </main>
   );

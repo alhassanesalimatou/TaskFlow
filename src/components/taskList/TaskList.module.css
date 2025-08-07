@@ -14,3 +14,14 @@
   justify-content: center;
   text-align: center;
 }
+.Vider{
+  display: flex;
+  justify-content: space-between;
+
+}
+
+.colorVider{
+  background-color: brown;
+  margin-bottom: 1rem;
+  font-weight: bold;
+}
